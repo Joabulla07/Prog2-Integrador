@@ -155,6 +155,28 @@ public class ValidadorEntrada {
     }
 
     /**
+     * Lee un valor booleano del usuario.
+     * Acepta "true", "false", "1", "0", "si", "no" (insensible a mayúsculas).
+     *
+     * @param etiqueta la etiqueta a mostrar al usuario
+     * @return el valor booleano ingresado
+     */
+    public Boolean leerBooleanWrapper(String etiqueta) {
+        while (true) {
+            System.out.print(terminalUtil.centrarTexto(etiqueta + " (true/false): "));
+            verificarEntradaDisponible(etiqueta);
+            String texto = scanner.nextLine().trim().toLowerCase();
+            if (texto.equals("true") || texto.equals("1") || texto.equals("si") || texto.equals("sí")) {
+                return true;
+            }
+            if (texto.equals("false") || texto.equals("0") || texto.equals("no")) {
+                return false;
+            }
+            System.out.println(terminalUtil.centrarTexto("Error: ingrese true/false, 1/0, si/no."));
+        }
+    }
+
+    /**
      * Lee un valor de un enum especificado.
      * Acepta el nombre del enum o su descripción (si tiene método getDescripcion).
      *

@@ -30,6 +30,7 @@ public abstract class Vehiculo implements Identificable, EvaluatableComercial, S
     private EstadoUnidad estado;
     private Integer kilometraje;
     private Double precioLista;
+    private Boolean aptoEntregaInmediata;
 
     /**
      * Constructor público sin argumentos (JavaBean).
@@ -60,6 +61,22 @@ public abstract class Vehiculo implements Identificable, EvaluatableComercial, S
         this.estado = estado;
         this.kilometraje = kilometraje;
         this.precioLista = precioLista;
+        this.aptoEntregaInmediata = calcularAptoEntregaInmediataInicial();
+    }
+
+    private Boolean calcularAptoEntregaInmediataInicial() {
+        if (estado == null) {
+            return false;
+        }
+        if (estado == EstadoUnidad.CERO_KM) {
+            return true;
+        }
+        if (estado == EstadoUnidad.USADO) {
+            boolean kilometrajeValido = kilometraje != null && kilometraje < 50000;
+            boolean antiguedadValida = anio != null && (java.time.Year.now().getValue() - anio) <= 5;
+            return kilometrajeValido && antiguedadValida;
+        }
+        return false;
     }
 
     /**
@@ -284,29 +301,22 @@ public abstract class Vehiculo implements Identificable, EvaluatableComercial, S
     }
 
     /**
-     * Determina si el vehículo es apto para entrega inmediata.
-     * - Vehículos 0 km: siempre aptos
-     * - Vehículos usados: aptos si kilometraje &lt; 50.000 km Y antigüedad &lt;= 5 años
+     * Obtiene la aptitud de entrega inmediata del vehículo.
      *
      * @return true si es apto para entrega inmediata, false en caso contrario
      */
     @Override
     public boolean esAptoEntregaInmediata() {
-        if (estado == null) {
-            return false;
-        }
+        return aptoEntregaInmediata != null && aptoEntregaInmediata;
+    }
 
-        if (estado == EstadoUnidad.CERO_KM) {
-            return true;
-        }
-
-        if (estado == EstadoUnidad.USADO) {
-            boolean kilometrajeValido = kilometraje != null && kilometraje < 50000;
-            boolean antiguedadValida = anio != null && (java.time.Year.now().getValue() - anio) <= 5;
-            return kilometrajeValido && antiguedadValida;
-        }
-
-        return false;
+    /**
+     * Establece la aptitud de entrega inmediata del vehículo.
+     *
+     * @param aptoEntregaInmediata aptitud a establecer
+     */
+    public void setAptoEntregaInmediata(Boolean aptoEntregaInmediata) {
+        this.aptoEntregaInmediata = aptoEntregaInmediata;
     }
 
     /**

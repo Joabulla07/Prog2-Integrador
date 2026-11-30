@@ -48,6 +48,7 @@ CREATE TABLE dbo.Vehiculos (
     precio_lista        DECIMAL(14, 2)  NOT NULL,
     carroceria          VARCHAR(60)     NULL,
     tipo_motocicleta    VARCHAR(60)     NULL,
+    apto_entrega_inmediata BIT NOT NULL CONSTRAINT DF_Vehiculos_AptoEntrega DEFAULT (1),
 
     CONSTRAINT PK_Vehiculos PRIMARY KEY (id_vehiculo),
     CONSTRAINT UQ_Vehiculos_Codigo UNIQUE (codigo_inventario),

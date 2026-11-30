@@ -32,4 +32,24 @@ public interface VehiculoRepository extends RepositorioGenerico<Vehiculo, String
      * @throws IllegalArgumentException si el tipo es null
      */
     List<Vehiculo> listarPorTipo(TipoVehiculo tipo);
+
+    /**
+     * Actualiza el precio de lista de un vehículo existente.
+     *
+     * @param codigo el código de inventario del vehículo a actualizar
+     * @param nuevoPrecio el nuevo precio de lista
+     * @return true si se actualizó correctamente, false si el vehículo no existe
+     * @throws IllegalArgumentException si el código es null
+     */
+    boolean actualizarPrecio(String codigo, Double nuevoPrecio);
+
+    /**
+     * Actualiza la aptitud de entrega inmediata de un vehículo existente.
+     *
+     * @param codigo el código de inventario del vehículo a actualizar
+     * @param nuevoEstado el nuevo estado de aptitud de entrega inmediata
+     * @return true si se actualizó correctamente, false si el vehículo no existe
+     * @throws IllegalArgumentException si el código es null
+     */
+    boolean actualizarEntregaInmediata(String codigo, Boolean nuevoEstado);
 }

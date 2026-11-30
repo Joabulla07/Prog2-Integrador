@@ -68,9 +68,9 @@ public class MssqlVehiculoRepository implements VehiculoRepository {
             throw new IllegalArgumentException("El vehículo ya tiene código de inventario");
         }
 
-        String insertSql = "INSERT INTO Vehiculos (tipo_vehiculo, marca, modelo, anio, color, estado_unidad, kilometraje, precio_lista, carroceria, tipo_motocicleta) " +
+        String insertSql = "INSERT INTO Vehiculos (tipo_vehiculo, marca, modelo, anio, color, estado_unidad, kilometraje, precio_lista, carroceria, tipo_motocicleta, apto_entrega_inmediata) " +
                            "OUTPUT INSERTED.codigo_inventario " +
-                           "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                           "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection con = sql2o.beginTransaction()) {
             String tipoVehiculo = vehiculo.obtenerTipoVehiculo().name();
@@ -97,6 +97,7 @@ public class MssqlVehiculoRepository implements VehiculoRepository {
                         .setScale(2, RoundingMode.HALF_UP));
                 ps.setString(9, carroceria);
                 ps.setString(10, tipoMotocicleta);
+                ps.setBoolean(11, vehiculo.esAptoEntregaInmediata());
 
                 String codigoGenerado;
                 try (ResultSet rs = ps.executeQuery()) {
@@ -244,6 +245,54 @@ public class MssqlVehiculoRepository implements VehiculoRepository {
     }
 
     /**
+     * Actualiza el precio de lista de un vehículo existente.
+     *
+     * @param codigo el código de inventario del vehículo a actualizar
+     * @param nuevoPrecio el nuevo precio de lista
+     * @return true si se actualizó correctamente, false si el vehículo no existe
+     * @throws PersistenciaException si ocurre un error al actualizar en base de datos
+     */
+    @Override
+    public boolean actualizarPrecio(String codigo, Double nuevoPrecio) {
+        String sql = "UPDATE Vehiculos SET precio_lista = :precio WHERE codigo_inventario = :codigo";
+
+        try (Connection con = sql2o.open()) {
+            int filasAfectadas = con.createQuery(sql)
+                    .addParameter("precio", BigDecimal.valueOf(nuevoPrecio).setScale(2, RoundingMode.HALF_UP))
+                    .addParameter("codigo", codigo)
+                    .executeUpdate()
+                    .getResult();
+            return filasAfectadas > 0;
+        } catch (Sql2oException e) {
+            throw new PersistenciaException("Error al actualizar precio de vehículo", e);
+        }
+    }
+
+    /**
+     * Actualiza la aptitud de entrega inmediata de un vehículo existente.
+     *
+     * @param codigo el código de inventario del vehículo a actualizar
+     * @param nuevoEstado el nuevo estado de aptitud de entrega inmediata
+     * @return true si se actualizó correctamente, false si el vehículo no existe
+     * @throws PersistenciaException si ocurre un error al actualizar en base de datos
+     */
+    @Override
+    public boolean actualizarEntregaInmediata(String codigo, Boolean nuevoEstado) {
+        String sql = "UPDATE Vehiculos SET apto_entrega_inmediata = :estado WHERE codigo_inventario = :codigo";
+
+        try (Connection con = sql2o.open()) {
+            int filasAfectadas = con.createQuery(sql)
+                    .addParameter("estado", nuevoEstado ? 1 : 0)
+                    .addParameter("codigo", codigo)
+                    .executeUpdate()
+                    .getResult();
+            return filasAfectadas > 0;
+        } catch (Sql2oException e) {
+            throw new PersistenciaException("Error al actualizar entrega inmediata de vehículo", e);
+        }
+    }
+
+    /**
      * Método factory privado que mapea un registro de base de datos a la subclase
      * de Vehiculo correspondiente según el tipo_vehiculo.
      *
@@ -266,6 +315,7 @@ public class MssqlVehiculoRepository implements VehiculoRepository {
         Double precioLista = resultado.getBigDecimal("precio_lista").doubleValue();
         String carroceria = resultado.getString("carroceria");
         String tipoMotocicleta = resultado.getString("tipo_motocicleta");
+        Boolean aptoEntregaInmediata = resultado.getBoolean("apto_entrega_inmediata");
 
         Vehiculo vehiculo;
 
@@ -284,6 +334,7 @@ public class MssqlVehiculoRepository implements VehiculoRepository {
         }
 
         vehiculo.asignarCodigoInventario(codigoInventario);
+        vehiculo.setAptoEntregaInmediata(aptoEntregaInmediata);
         return vehiculo;
     }
 }

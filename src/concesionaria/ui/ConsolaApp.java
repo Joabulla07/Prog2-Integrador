@@ -72,7 +72,7 @@ public class ConsolaApp {
 
             int opcion;
             try {
-                opcion = entrada.leerEnteroWrapper("Opción", 0, 13);
+                opcion = entrada.leerEnteroWrapper("Opción", 0, 15);
             } catch (EntradaFinalizadaException e) {
                 mostrarEntradaFinalizada(e);
                 break;
@@ -96,6 +96,8 @@ public class ConsolaApp {
                     case 11: ordenarPorAnio(); break;
                     case 12: ordenarPorPrecio(); break;
                     case 13: ordenarPorMarcaModelo(); break;
+                    case 14: editarPrecio(); break;
+                    case 15: editarEntregaInmediata(); break;
                     case 0:
                         salir = true;
                         TerminalUtil.limpiarPantalla();
@@ -176,6 +178,8 @@ public class ConsolaApp {
         System.out.println(terminalUtil.centrarTexto("11. Listar ordenados por año"));
         System.out.println(terminalUtil.centrarTexto("12. Listar ordenados por precio"));
         System.out.println(terminalUtil.centrarTexto("13. Listar ordenados por marca y modelo"));
+        System.out.println(terminalUtil.centrarTexto("14. Editar precio de vehículo"));
+        System.out.println(terminalUtil.centrarTexto("15. Editar entrega inmediata de vehículo"));
         System.out.println(terminalUtil.centrarTexto("0. Salir"));
     }
 
@@ -323,6 +327,41 @@ public class ConsolaApp {
         String codigo = entrada.leerTextoObligatorio("Código de inventario");
         servicio.eliminarVehiculo(codigo);
         System.out.println(terminalUtil.centrarTexto("Vehículo eliminado: " + codigo));
+    }
+
+    /**
+     * Edita el precio de un vehículo existente.
+     *
+     * @throws VehiculoNoEncontradoException si no existe el vehículo
+     * @throws DatoVehiculoInvalidoException si el precio es inválido
+     */
+    private void editarPrecio() throws VehiculoNoEncontradoException, DatoVehiculoInvalidoException {
+        terminalUtil.centrarVerticalmente(30);
+        mostrarTitulo("EDITAR PRECIO DE VEHÍCULO");
+        String codigo = entrada.leerTextoObligatorio("Código de inventario");
+        Vehiculo vehiculo = servicio.obtenerVehiculoPorCodigo(codigo);
+        System.out.println(terminalUtil.centrarTexto("Precio actual: " + vehiculo.getPrecioFormateado()));
+        Double nuevoPrecio = entrada.leerDecimalWrapper("Nuevo precio", 0.01);
+        servicio.actualizarPrecioVehiculo(codigo, nuevoPrecio);
+        System.out.println(terminalUtil.centrarTexto("Precio actualizado exitosamente."));
+    }
+
+    /**
+     * Edita la aptitud de entrega inmediata de un vehículo existente.
+     *
+     * @throws VehiculoNoEncontradoException si no existe el vehículo
+     */
+    private void editarEntregaInmediata() throws VehiculoNoEncontradoException {
+        terminalUtil.centrarVerticalmente(30);
+        mostrarTitulo("EDITAR ENTREGA INMEDIATA DE VEHÍCULO");
+        String codigo = entrada.leerTextoObligatorio("Código de inventario");
+        Vehiculo vehiculo = servicio.obtenerVehiculoPorCodigo(codigo);
+        String estadoActual = vehiculo.esAptoEntregaInmediata() ? "Sí" : "No";
+        System.out.println(terminalUtil.centrarTexto("Entrega inmediata actual: " + estadoActual));
+        Boolean nuevoEstado = entrada.leerBooleanWrapper("¿Apto para entrega inmediata? (true/false)");
+        servicio.actualizarEntregaInmediataVehiculo(codigo, nuevoEstado);
+        String estadoNuevo = nuevoEstado ? "Sí" : "No";
+        System.out.println(terminalUtil.centrarTexto("Entrega inmediata actualizada a: " + estadoNuevo));
     }
 
     /**

@@ -239,6 +239,60 @@ public class ConcesionariaService {
     }
 
     /**
+     4* Actualiza el precio de lista de un vehículo existente.
+     *
+     * @param codigo el código de inventario del vehículo a actualizar
+     * @param nuevoPrecio el nuevo precio de lista
+     * @return true si se actualizó exitosamente
+     * @throws VehiculoNoEncontradoException si no existe un vehículo con ese código
+     * @throws DatoVehiculoInvalidoException si el precio es inválido
+     */
+    public boolean actualizarPrecioVehiculo(String codigo, Double nuevoPrecio)
+            throws VehiculoNoEncontradoException, DatoVehiculoInvalidoException {
+        validarPrecio(nuevoPrecio);
+        boolean actualizado = repositorio.actualizarPrecio(codigo, nuevoPrecio);
+        if (!actualizado) {
+            throw new VehiculoNoEncontradoException("No existe el vehículo con el código indicado", codigo);
+        }
+        return true;
+    }
+
+    /**
+     * Actualiza la aptitud de entrega inmediata de un vehículo existente.
+     *
+     * @param codigo el código de inventario del vehículo a actualizar
+     * @param nuevoEstado el nuevo estado de aptitud de entrega inmediata
+     * @return true si se actualizó exitosamente
+     * @throws VehiculoNoEncontradoException si no existe un vehículo con ese código
+     */
+    public boolean actualizarEntregaInmediataVehiculo(String codigo, Boolean nuevoEstado)
+            throws VehiculoNoEncontradoException {
+        boolean actualizado = repositorio.actualizarEntregaInmediata(codigo, nuevoEstado);
+        if (!actualizado) {
+            throw new VehiculoNoEncontradoException("No existe el vehículo con el código indicado", codigo);
+        }
+        return true;
+    }
+
+    /**
+     * Valida que un precio sea correcto según las reglas de negocio.
+     *
+     * @param precio el precio a validar
+     * @throws DatoVehiculoInvalidoException si el precio es inválido
+     */
+    private void validarPrecio(Double precio) throws DatoVehiculoInvalidoException {
+        if (precio == null || !Double.isFinite(precio) || precio <= 0) {
+            throw new DatoVehiculoInvalidoException("El precio debe ser un número finito mayor a cero",
+                    "precioLista", String.valueOf(precio));
+        }
+        BigDecimal precioRedondeado = BigDecimal.valueOf(precio).setScale(2, RoundingMode.HALF_UP);
+        if (precioRedondeado.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new DatoVehiculoInvalidoException("El precio debe ser mayor a cero",
+                    "precioLista", String.valueOf(precio));
+        }
+    }
+
+    /**
      * Normaliza los campos de texto de un vehículo (marca, modelo, color, etc).
      * Aplica reglas de capitalización y elimina espacios extra.
      *
