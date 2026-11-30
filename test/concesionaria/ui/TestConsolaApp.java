@@ -33,6 +33,8 @@ public class TestConsolaApp {
         @Override public boolean eliminarPorCodigo(String codigo) { return false; }
         @Override public List<Vehiculo> listarPorEstado(EstadoUnidad estado) { return new ArrayList<>(vehiculos); }
         @Override public List<Vehiculo> listarPorTipo(TipoVehiculo tipo) { return new ArrayList<>(vehiculos); }
+        @Override public boolean actualizarPrecio(String codigo, Double nuevoPrecio) { return false; }
+        @Override public boolean actualizarEntregaInmediata(String codigo, Boolean nuevoEstado) { return false; }
 
         boolean fueListadoTodos() { return listadoTodos; }
     }

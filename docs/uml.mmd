@@ -24,6 +24,8 @@ classDiagram
         -ordenarPorPrecio()
         -ordenarPorMarcaModelo()
         -eliminarPorCodigo()
+        -editarPrecio()
+        -editarEntregaInmediata()
         -listar(List~Vehiculo~, String)
     }
 
@@ -44,6 +46,7 @@ classDiagram
         +leerEnteroWrapper(String, int, int) Integer
         +esperarOpcionCero()
         +leerDecimalWrapper(String, double) Double
+        +leerBooleanWrapper(String) Boolean
         +leerEnum(String, Class~E~) E
         -opcionesEnum(Class~E~, E valores)$ String
         -obtenerDescripcion(Enum) String
@@ -73,11 +76,14 @@ classDiagram
         +listarPorTipo(TipoVehiculo) List~Vehiculo~
         +obtenerVehiculoPorCodigo(String) Vehiculo
         +eliminarVehiculo(String) boolean
+        +actualizarPrecioVehiculo(String, Double) boolean
+        +actualizarEntregaInmediataVehiculo(String, Boolean) boolean
         -normalizarTextosVehiculo(Vehiculo)
         -normalizarTexto(String) String
         -esSigla(String)$ boolean
         -contieneDigito(String)$ boolean
         -validarVehiculo(Vehiculo)
+        -validarPrecio(Double)
         -valorOGuion(String)$ String
         -obtenerDetalle(Vehiculo)$ String
         -formatearLinea(List~Columna~, Function)$ String
@@ -110,6 +116,8 @@ classDiagram
         <<interface>>
         +listarPorEstado(EstadoUnidad) List~Vehiculo~
         +listarPorTipo(TipoVehiculo) List~Vehiculo~
+        +actualizarPrecio(String, Double) boolean
+        +actualizarEntregaInmediata(String, Boolean) boolean
     }
 
     class Identificable {
@@ -133,6 +141,8 @@ classDiagram
         +eliminarPorCodigo(String) boolean
         +listarPorEstado(EstadoUnidad) List~Vehiculo~
         +listarPorTipo(TipoVehiculo) List~Vehiculo~
+        +actualizarPrecio(String, Double) boolean
+        +actualizarEntregaInmediata(String, Boolean) boolean
         -mapearVehiculo(ResultSet) Vehiculo
     }
 
@@ -146,6 +156,7 @@ classDiagram
         -EstadoUnidad estado
         -Integer kilometraje
         -Double precioLista
+        -Boolean aptoEntregaInmediata
         +Vehiculo()
         +Vehiculo(String, String, Integer, String, EstadoUnidad, Integer, Double)
         +asignarCodigoInventario(String)
@@ -155,11 +166,13 @@ classDiagram
         +obtenerFichaDirectiva()* String
         +obtenerCategoriaComercial() String
         +esAptoEntregaInmediata() boolean
+        +setAptoEntregaInmediata(Boolean)
         +compareTo(Vehiculo) int
         +equals(Object) boolean
         +hashCode() int
         #completarToString(String) String
         +toString() String
+        -calcularAptoEntregaInmediataInicial() Boolean
         -representacionBase() String
         -normalizarCodigo(String)$ String
     }

@@ -55,6 +55,16 @@ public class TestConcesionariaService {
         public java.util.List<Vehiculo> listarPorTipo(TipoVehiculo tipo) {
             return new ArrayList<>();
         }
+
+        @Override
+        public boolean actualizarPrecio(String codigo, Double nuevoPrecio) {
+            return false;
+        }
+
+        @Override
+        public boolean actualizarEntregaInmediata(String codigo, Boolean nuevoEstado) {
+            return false;
+        }
     }
 
     public static void main(String[] args) throws Exception {
